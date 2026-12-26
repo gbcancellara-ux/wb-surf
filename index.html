@@ -15,7 +15,7 @@ button{font:inherit;color:inherit;min-height:44px;cursor:pointer}
 :focus-visible{outline:3px solid #ffb199;outline-offset:2px}
 .big{position:relative;z-index:1;padding-top:26px}
 #size{font-size:clamp(72px,23vw,128px);font-weight:700;line-height:.95;letter-spacing:-.04em}
-.r{font-size:24px;font-weight:600;margin:8px 0 6px}.r span+span{font-weight:400;color:#c3e2e2;font-size:17px;margin-left:8px}#best{margin:0;max-width:34ch;font-size:17px}
+.r{font-size:24px;font-weight:600;margin:8px 0 6px}.r span+span{font-weight:400;color:#c3e2e2;font-size:17px;margin-left:8px}#sets{margin:0 0 4px;font-size:17px}#best{margin:0;max-width:34ch;font-size:17px}
 #wave{position:absolute;inset:auto 0 0;width:100%;height:calc(100px + 130px*var(--w,.4));display:block}
 .sp{flex:1 0 calc(80px + 130px*var(--w,.4))}
 #alerts p,#stale{margin:0;padding:12px max(18px,calc(50vw - 360px));background:#c23a1c;color:#fff}#alerts p+p{border-top:1px solid #ffffff55}
@@ -25,15 +25,15 @@ main>section{padding-block:30px}h2{font-size:26px;line-height:1.1;margin:0 0 8px
 dt{color:var(--mute);font-size:15px}#now dd{margin:0;font-size:30px;font-weight:700;line-height:1.15}small{font-size:14px;color:var(--mute);display:block;line-height:1.35}
 .two{display:grid;gap:18px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}h3{font-size:22px;line-height:1.2;margin:0}.two p{margin:4px 0 0;color:var(--mute)}.yes::before,.no::before{display:inline-block;width:26px;color:var(--sea);content:"✓"}.no::before{content:"✕";color:var(--hot)}
 .ar{width:22px;height:22px;fill:var(--sea);vertical-align:-1px}
-#days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:4px 18px}
-#days button{flex:none;width:98px;text-align:left;border:1px solid var(--line);border-radius:12px;background:none;padding:8px 10px}#days span{display:block;font-size:19px;font-weight:700}
-#days [aria-pressed=true]{background:#07404a;border-color:var(--sea);color:#fff}#days [aria-pressed=true] small{color:#c3e2e2}
 ul,ol{list-style:none;margin:0;padding:0}
-#rows li{display:grid;grid-template-columns:52px 1fr 58px 34px;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}#rows p{grid-column:2/-1;margin:0;font-size:14px;color:var(--mute)}
-#rows b,.s{text-align:right;white-space:nowrap}.head{display:grid;grid-template-columns:52px 1fr 58px 34px;gap:10px;font-size:14px;color:var(--mute)}.head span:nth-child(n+3){text-align:right}
+#days>li{border-top:1px solid var(--line)}#days button{width:100%;text-align:left;border:0;background:none;padding:12px 0;display:grid;grid-template-columns:72px 74px 1fr 34px;gap:2px 10px;align-items:baseline}
+#days strong{font-size:20px;white-space:nowrap}#days em{font-style:normal}#days button small{grid-column:2/-1}mark{background:var(--sea);color:light-dark(#fff,#062a31);border-radius:4px;padding:1px 6px;font-weight:600}
+#days [aria-expanded=true] b{text-decoration:underline;text-underline-offset:4px}
+.rows{padding-left:12px;border-left:3px solid var(--sea);margin-bottom:12px}.rows li{display:grid;grid-template-columns:52px 1fr 58px 34px;gap:2px 10px;align-items:center;padding:8px 0}.rows li+li{border-top:1px solid var(--line)}.rows p{grid-column:2/-1;margin:0;font-size:14px;color:var(--mute)}
+.rows b,.s{text-align:right;white-space:nowrap}
 .bar{position:relative;height:14px;background:var(--track);border-radius:4px}.bar i{position:absolute;inset:0 auto 0 0;background:var(--sea);border-radius:0 4px 4px 0}
 .bar u{position:absolute;top:6px;height:2px;background:var(--ink)}
-#tides{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px}
+.tides{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0 0 18px}
 #check li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0}#check .bar,#check small{grid-column:1/-1}#check .real i{background:var(--hot)}
 #srf div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:8px 0;border-top:1px solid light-dark(#d9c391,#17505a)}#srf dd{margin:0;font-weight:600}
 .sand,.sand p,.sand dt{--mute:light-dark(#57512f,#a3c1c3)}
@@ -42,15 +42,15 @@ details p{color:var(--mute);max-width:66ch}summary{font-weight:600;min-height:44
 footer{height:env(safe-area-inset-bottom)}
 </style></head><body>
 <header id="hero"><div class="in top"><div><h1>Wrightsville Beach</h1><div id="when" role="status"></div></div><button id="go" type="button">Refresh</button></div>
-<div class="in big"><div id="size">–</div><p class="r"><span id="rate"></span><span id="score"></span></p><p id="best"></p></div><div class="sp"></div>
+<div class="in big"><div id="size">–</div><p class="r"><span id="rate"></span><span id="score"></span></p><p id="sets"></p><p id="best"></p></div><div class="sp"></div>
 <svg id="wave" viewBox="0 0 800 230" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0c6"/><stop offset="1" stop-color="#0f7f8c"/></linearGradient></defs>
 <path fill="#0d6a76" d="M0 120C120 90 220 140 340 112S600 80 800 118V230H0z"/><path fill="url(#g)" d="M0 190C150 185 240 150 330 85C400 35 500 5 585 28C650 46 680 92 662 128C640 96 596 88 566 112C530 142 560 186 640 190C700 193 760 186 800 180V230H0z"/>
 <path fill="#eaf6f5" d="M330 85C400 35 500 5 585 28C650 46 680 92 662 128C652 84 610 52 556 46C480 38 400 58 330 85z"/><path fill="#0b6974" opacity=".55" d="M330 230C400 150 470 110 566 112C530 142 560 186 640 190L700 230z"/><path fill="#f0d9a6" d="M0 218C200 204 420 226 800 208V230H0z"/></svg></header>
 <div id="stale" hidden></div><div id="alerts"></div>
 <main><section><h2>Right now</h2><dl id="now"></dl><div class="two"><div><h3 id="windcall"></h3><p id="windwhy"></p></div><div><h3 id="suit"></h3><p id="suitwhy"></p></div></div></section>
-<section><h2>The week ahead</h2><p>Estimated breaking height. The thin line shows how far the models disagree.</p><div id="days" role="group" aria-label="Choose a day"></div><div class="head"><span>Time</span><span></span><span>Surf</span><span>Score</span></div><ol id="rows"></ol><ul id="tides"></ul></section>
+<section><h2>The next 10 days</h2><p>Each day at its best daylight hour. Tap a day for the hours; the thin line there shows how far the models disagree.</p><ol id="days"></ol></section>
 <section class="sand"><h2 id="rip"></h2><p id="srfw"></p><dl id="srf"></dl></section>
 <section><h2 id="verdict"></h2><p id="verdict2"></p><ul id="check"></ul></section>
 <section><h2>Where every number comes from</h2><p>Tap a source to check it yourself.</p><ul id="src"></ul>
-<details><summary>How the surf height and score are worked out</summary><p>Each wave model gives swell and wind waves near buoy 41110, a few miles off the beach. Waves from the east-southeast count fully and waves from other angles count less. A standard formula (Komar and Gaughan) turns height and period into breaking height, then the app takes 80% of that as a typical wave, since models report the bigger ones. Expect set waves to run larger. It shows the middle of the models and corrects it with the buoy when the reading is under four hours old.</p><p>The score starts from size and period, adds points for light or offshore (northwest) wind, takes points away for onshore wind, and adjusts slightly for tide. The weights are my judgment, not an official rating. Sandbars change and no model sees them, so use this to decide when to go look.</p></details></section></main><footer></footer>
+<details><summary>How the surf height and score are worked out</summary><p>Each wave model gives swell and wind waves near buoy 41110, a few miles off the beach. Waves from the east-southeast count fully and waves from other angles count less. A standard formula (Komar and Gaughan) turns height and period into breaking height, which describes the bigger set waves. The size shown is a typical wave, 66% of that. It shows the middle of the models and corrects it with the buoy when the reading is under four hours old.</p><p>The score starts from size and period, adds points for light or offshore (northwest) wind, takes points away for onshore wind, and adjusts slightly for tide. An ordinary clean 2–3 ft day lands near 4 or 5; 8 and up is rare here. The weights are a judgment, first set against other Wrightsville reports in December 2026, not an official rating. Sandbars change and no model sees them, so use this to decide when to go look.</p></details></section></main><footer></footer>
 <script type="module" src="app.js"></script></body></html>

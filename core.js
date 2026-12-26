@@ -18,9 +18,10 @@ export const exposure = d => { if (!ok(d)) return .8; const a = angle(d, FACING)
 // Komar & Gaughan breaker height. Offshore height in m, period in s -> breaking height in ft.
 export const breaker = (h, t) => .39 * 9.81 ** .2 * (t * h * h) ** .4 * M2FT;
 
-// Models report the average of the biggest third of waves. All waves together average
-// about 0.64 of that, so 0.8 describes a typical surfable wave between the two.
-export const TYPICAL = .8;
+// Models report the average of the biggest third of waves (the sets). All waves together
+// average about 0.64 of that. 0.66 also matched other Wrightsville reports on Dec 25-26, 2026.
+export const TYPICAL = .66;
+export const setSize = ft => ok(ft) ? Math.round(ft / TYPICAL) : null;
 export function surfFrom(p) { // p: one model at one hour, metres/seconds/degrees
   const parts = [[p.sh, p.st, p.sd], [p.wh, p.wt, p.wd]].filter(q => ok(q[0]) && ok(q[1]) && q[0] > 0 && q[1] > 0);
   if (!parts.length && ok(p.h) && ok(p.t)) parts.push([p.h, p.t, p.d]);
@@ -39,17 +40,17 @@ const ramp = (x, pts) => { if (x <= pts[0][0]) return pts[0][1]; for (let i = 1;
 export function score({ ft, period, wind, windDir, tide }) { // tide: 0 low .. 1 high
   if (!ok(ft)) return null;
   if (ft < 1) return Math.round(ft * 10) / 10;
-  let s = ramp(ft, [[1, 1], [2, 3], [3, 5], [4, 6], [6, 6.5], [8, 5.5], [12, 3]]);
-  s += ramp(period ?? 6, [[5, 0], [7, .5], [9, 1.2], [11, 2], [14, 2.5]]);
+  let s = ramp(ft, [[1, .8], [2, 2.2], [3, 3.8], [4, 5], [6, 6.3], [8, 5.5], [12, 3]]);
+  s += ramp(period ?? 6, [[5, 0], [7, .3], [9, .7], [11, 1.2], [14, 2]]);
   const w = windType(wind, windDir);
-  if (w === 'calm') s += 1.2;
-  if (w === 'offshore') s += ramp(wind, [[4, 1.5], [12, 1.5], [20, .5], [28, -1.5]]);
-  if (w === 'cross-shore') s += ramp(wind, [[4, .8], [8, 0], [15, -1.2], [25, -3]]);
-  if (w === 'onshore') s += ramp(wind, [[4, .4], [7, -.6], [12, -2], [18, -3.5], [25, -4.5]]);
-  if (ok(tide)) s += tide > .85 ? -.4 : tide > .15 ? .3 : 0;
+  if (w === 'calm') s += .6;
+  if (w === 'offshore') s += ramp(wind, [[4, .8], [12, .8], [20, .3], [28, -1.5]]);
+  if (w === 'cross-shore') s += ramp(wind, [[4, .3], [8, -.2], [15, -1.2], [25, -3]]);
+  if (w === 'onshore') s += ramp(wind, [[4, 0], [7, -1], [12, -2.3], [18, -3.5], [25, -4.5]]);
+  if (ok(tide)) s += tide > .85 ? -.3 : tide > .15 ? .2 : 0;
   return Math.round(Math.min(10, Math.max(0, s)) * 10) / 10;
 }
-export const rating = (s, ft) => !ok(s) ? 'No data' : ft < 1 ? 'Flat' : s < 2.5 ? 'Bad' : s < 4.5 ? 'Below average' : s < 6.5 ? 'OK' : s < 8 ? 'Good' : 'Very good';
+export const rating = (s, ft) => !ok(s) ? 'No data' : ft < 1 ? 'Flat' : s < 2 ? 'Bad' : s < 3.5 ? 'Below average' : s < 5.5 ? 'OK' : s < 7.5 ? 'Good' : 'Very good';
 export const sizeText = ft => !ok(ft) ? '–' : ft < .5 ? 'Flat' : ft < 1 ? '<1 ft' : `${Math.floor(ft)}–${Math.floor(ft) + 1} ft`;
 
 export function tideAt(hilo, t) { // cosine between official highs and lows
@@ -89,8 +90,9 @@ export function build({ waves = {}, winds = {}, hilo = [], sun = {}, buoy = null
   }
   return { hours, cal, best: bestWindow(hours, sun, now) };
 }
+export const isLight = (t, sun) => Object.values(sun).some(([r, s]) => t >= r - HOUR / 2 && t + HOUR <= s + HOUR / 2);
 export function bestWindow(hours, sun, now, days = 2) {
-  const light = h => Object.values(sun).some(([r, s]) => h.t >= r - HOUR / 2 && h.t + HOUR <= s + HOUR / 2);
+  const light = h => isLight(h.t, sun);
   const c = hours.filter(h => h.t > now - HOUR && h.t < now + days * 24 * HOUR && light(h) && ok(h.score));
   let best = null;
   for (let i = 0; i + 1 < c.length; i++) {
@@ -103,7 +105,7 @@ export function bestWindow(hours, sun, now, days = 2) {
   while (good(a - 1) && c[a].t - c[a - 1].t === HOUR && b - a < 4) a--;
   while (good(b + 1) && c[b + 1].t - c[b].t === HOUR && b - a < 4) b++;
   const mid = c[best.i];
-  return { from: c[a].t, to: c[b].t + HOUR, score: best.score, ft: mid.ft, wtype: mid.wtype, confidence: mid.confidence };
+  return { at: mid.t, from: c[a].t, to: c[b].t + HOUR, score: best.score, ft: mid.ft, wtype: mid.wtype, confidence: mid.confidence };
 }
 // NWS Surf Zone Forecast: only the New Hanover County block, first forecast period.
 export function parseSRF(text) {

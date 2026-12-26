@@ -1,4 +1,4 @@
-import { build, parseSRF, tideAt, compass, windType, rating, sizeText, windAdvice, wetsuit, ok, M2FT, HOUR } from './core.js';
+import { build, parseSRF, tideAt, compass, windType, rating, sizeText, bestWindow, windAdvice, wetsuit, setSize, isLight, ok, M2FT, HOUR } from './core.js';
 import { SOURCES, WAVE, fetchAll } from './sources.js';
 const $ = i => document.getElementById(i), KEY = 'wbsurf1', EVERY = 3 * HOUR;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -20,10 +20,10 @@ function render() {
   const al = D('alerts') || [];
   $('alerts').innerHTML = al.map(a => `<p><b>${esc(a.event)}</b> ${esc(a.headline)}</p>`).join('');
   if (n) {
-    $('size').textContent = sizeText(n.ft); $('rate').textContent = rating(n.score, n.ft); $('score').textContent = `${n.score.toFixed(1)} of 10`;
+    $('size').textContent = sizeText(n.ft); $('rate').textContent = rating(n.score, n.ft); $('score').textContent = `${n.score.toFixed(1)} of 10`; $('sets').textContent = n.ft >= 1 ? `Bigger sets around ${setSize(n.ft)} ft.` : '';
     $('hero').style.setProperty('--w', Math.min(1, .25 + n.ft / 8));
     const b = m.best; $('best').innerHTML = b ? (b.ft < 1 ? 'Nothing worth paddling out for in the next two days.' : `Best window: <b>${day(b.from)} ${hr(b.from)} to ${hr(b.to)}</b>, ${sizeText(b.ft)}, ${b.wtype === 'calm' ? 'light wind' : b.wtype + ' wind'}. ${b.confidence} confidence.`) : '';
-  } else { $('size').textContent = '–'; $('rate').textContent = busy ? 'Loading' : 'No wave data'; $('score').textContent = ''; $('best').textContent = busy ? '' : 'The wave models could not be reached. Check your connection and refresh.'; }
+  } else { $('size').textContent = '–'; $('rate').textContent = busy ? 'Loading' : 'No wave data'; $('score').textContent = ''; $('sets').textContent = ''; $('best').textContent = busy ? '' : 'The wave models could not be reached. Check your connection and refresh.'; }
   const pw = D('pierWind'), fresh = pw && now - pw.t < 2 * HOUR, w = fresh ? pw : n ? { s: n.wind, d: n.windDir, g: n.gust } : null, td = tideAt(D('hilo') || [], now), bw = D('buoy')?.main, wt = D('water') && now - D('water').t < 24 * HOUR ? D('water') : ok(bw?.wtmp) && now - bw.t < 24 * HOUR ? { t: bw.t, f: bw.wtmp * 1.8 + 32, at: 'buoy 41110' } : null, adv = windAdvice(w?.s, w?.d), suit = wetsuit(wt?.f);
   const cell = (l, v, s) => `<div><dt>${l}</dt><dd>${v}</dd><small>${s}</small></div>`;
   $('windcall').textContent = adv.call; $('windcall').className = adv.good === true ? 'yes' : adv.good === false ? 'no' : ''; $('windwhy').textContent = adv.why;
@@ -36,12 +36,16 @@ function render() {
   ].join('');
   // days
   const days = {}; for (const h of m.hours) (days[dkey(h.t)] ||= []).push(h);
-  const show = h => { const x = +h24(h.t); return x >= 6 && x <= 20; }, keys = Object.keys(days).filter(k => days[k].filter(show).length > 1);
-  if (!keys.includes(picked)) picked = keys[0];
-  $('days').innerHTML = keys.map(k => { const d = days[k].filter(show), top = d.reduce((a, b) => b.score > a.score ? b : a); return `<button type="button" data-k="${k}" aria-pressed="${k === picked}"><b>${day(d[0].t)} ${dnum(d[0].t)}</b><span>${sizeText(top.ft)}</span><small>${rating(top.score, top.ft)}</small></button>`; }).join('');
-  const rows = (days[picked] || []).filter(show), max = Math.max(5, ...m.hours.map(h => h.hi));
-  $('rows').innerHTML = rows.filter((h, i) => i % 2 === 0).map(h => `<li><time>${hr(h.t)}</time><div class="bar" role="img" aria-label="${sizeText(h.ft)}, models range ${h.lo.toFixed(1)} to ${h.hi.toFixed(1)} feet"><i style="width:${h.ft / max * 100}%"></i><u style="left:${h.lo / max * 100}%;width:${(h.hi - h.lo) / max * 100}%"></u></div><b>${sizeText(h.ft)}</b><span class="s">${h.score.toFixed(1)}</span><p>${Math.round(h.period)} s from ${compass(h.dir)} · ${ok(h.wind) ? `${Math.round(h.wind)} kt ${compass(h.windDir)} ${h.wtype}${{ true: ' (helpful)', false: ' (bad)' }[windAdvice(h.wind, h.windDir).good] || ''}` : 'no wind data'} · ${h.confidence.toLowerCase()} confidence</p></li>`).join('');
-  $('tides').innerHTML = (D('hilo') || []).filter(x => dkey(x.t) === picked).map(x => `<li><b>${x.type === 'H' ? 'High' : 'Low'} ${hm(x.t)}</b> ${x.ft.toFixed(1)} ft</li>`).join('');
+  const show = h => { const x = +h24(h.t); return x >= 6 && x <= 20; }, sun = D('sun') || {}, lit = h => isLight(h.t, sun), keys = Object.keys(days).filter(k => days[k].some(lit) || (!Object.keys(sun).length && days[k].filter(show).length > 1));
+  if (picked !== '' && !keys.includes(picked)) picked = keys[0];
+  const max = Math.max(5, ...m.hours.map(h => h.hi)), tops = Object.fromEntries(keys.map(k => [k, (days[k].some(lit) ? days[k].filter(lit) : days[k].filter(show)).reduce((a, b) => b.score > a.score ? b : a)]));
+  const wins = Object.fromEntries(keys.map(k => [k, bestWindow(days[k], sun, now, 99)]));
+  for (const k of keys) if (wins[k]) tops[k] = days[k].find(h => h.t === wins[k].at);
+  const bestDay = keys.reduce((a, k) => a === null || tops[k].score > tops[a].score ? k : a, null);
+  const hour = h => `<li><time>${hr(h.t)}</time><div class="bar" role="img" aria-label="${sizeText(h.ft)}, models range ${h.lo.toFixed(1)} to ${h.hi.toFixed(1)} feet"><i style="width:${h.ft / max * 100}%"></i><u style="left:${h.lo / max * 100}%;width:${(h.hi - h.lo) / max * 100}%"></u></div><b>${sizeText(h.ft)}</b><span class="s">${h.score.toFixed(1)}</span><p>${Math.round(h.period)} s from ${compass(h.dir)} · ${ok(h.wind) ? `${Math.round(h.wind)} kt ${compass(h.windDir)} ${h.wtype}${{ true: ' (helpful)', false: ' (bad)' }[windAdvice(h.wind, h.windDir).good] || ''}` : 'no wind data'} · ${h.confidence.toLowerCase()} confidence</p></li>`;
+  const tides = k => (D('hilo') || []).filter(x => dkey(x.t) === k).map(x => `<li><b>${x.type === 'H' ? 'High' : 'Low'} ${hm(x.t)}</b> ${x.ft.toFixed(1)} ft</li>`).join('');
+  $('days').innerHTML = keys.slice(0, 10).map(k => { const h = tops[k], open = k === picked;
+    return `<li><button type="button" data-k="${k}" aria-expanded="${open}"><b>${day(h.t)} ${dnum(h.t)}</b><strong>${sizeText(h.ft)}</strong><em>${rating(h.score, h.ft)}</em><span class="s">${h.score.toFixed(1)}</span><small>${k === bestDay && h.ft >= 1 ? '<mark>Best day</mark> ' : ''}Best ${wins[k] ? `${hr(wins[k].from)} to ${hr(wins[k].to)}` : `near ${hr(h.t)}`}, ${h.wtype === 'calm' ? 'light' : h.wtype} wind, ${h.confidence.toLowerCase()} confidence</small></button>${open ? `<ol class="rows">${days[k].filter(show).filter((_, i) => i % 2 === 0).map(hour).join('')}</ol><ul class="tides">${tides(k)}</ul>` : ''}</li>`; }).join('');
   // checks
   const bu = D('buoy'), b1 = bu?.main, b2 = bu?.second, c = m.cal, ft = x => (x * M2FT).toFixed(1) + ' ft';
   $('verdict').textContent = c ? (Math.abs(c.raw - 1) < .15 ? 'The buoy agrees with the models.' : `The buoy reads ${Math.round(Math.abs(c.raw - 1) * 100)}% ${c.raw > 1 ? 'bigger' : 'smaller'} than the models.`) : 'No fresh buoy reading to check against.';
@@ -64,7 +68,7 @@ async function refresh() {
 let tried = 0;
 const due = age => { if (Date.now() - Math.max(tried, last()) > age) { tried = Date.now(); refresh(); } else render(); };
 $('go').onclick = () => { tried = Date.now(); refresh(); };
-$('days').onclick = e => { const b = e.target.closest('button'); if (b) { picked = b.dataset.k; render(); $('days').querySelector('[aria-pressed=true]')?.focus({ preventScroll: true }); } };
+$('days').onclick = e => { const b = e.target.closest('button'); if (b) { const k = b.dataset.k; picked = picked === k ? '' : k; render(); $('days').querySelector(`[data-k="${k}"]`)?.focus({ preventScroll: true }); } };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) due(HOUR / 2); });
 setInterval(() => due(EVERY), 6e4);
 render(); due(HOUR / 2);

@@ -6,7 +6,7 @@ assert.ok(c.angle(350, 10) === 20); assert.ok(c.angle(c.meanDir([350, 10]), 0) <
 assert.ok(c.exposure(125) === 1 && c.exposure(300) === .3);
 const b = c.breaker(.61, 8); assert.ok(b > 2.8 && b < 3.4, b);
 const s = o => c.score({ ft: 3, period: 9, wind: 8, windDir: 305, tide: .5, ...o });
-assert.ok(s({}) > s({ windDir: 125 }) + 2); assert.ok(s({ period: 12 }) > s({ period: 6 })); assert.ok(s({ ft: .5 }) < 1);
+assert.ok(s({}) > s({ windDir: 125 }) + 2); assert.ok(s({ period: 12 }) > s({ period: 6 })); assert.ok(s({ ft: .5 }) < 1); assert.ok(s({ ft: 2.5, period: 8, wind: 0 }) > 3.5 && s({ ft: 2.5, period: 8, wind: 0 }) < 5.5); assert.ok(s({ ft: 4, period: 10, wind: 15 }) > 5.5);
 const hilo = [{ t: now - 3 * H, ft: 0, type: 'L' }, { t: now + 3 * H, ft: 4, type: 'H' }, { t: now + 9 * H, ft: 0, type: 'L' }];
 const td = c.tideAt(hilo, now); assert.ok(Math.abs(td.ft - 2) < 1e-9 && td.rising); assert.ok(Math.abs(c.tideAt(hilo, now + 3 * H).frac - 1) < 1e-9);
 const mk = h => Object.fromEntries([...Array(49)].map((_, i) => [now + i * H, { h, t: 8, d: 125 }]));

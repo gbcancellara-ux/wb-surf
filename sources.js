@@ -48,9 +48,9 @@ async function coastwatch() {
 }
 export const SOURCES = {
   waves: { name: 'Wave models', by: 'NOAA, ECMWF, Météo-France, DWD via Open-Meteo', link: 'https://open-meteo.com/en/docs/marine-weather-api', run: async () =>
-    split(await get(`https://marine-api.open-meteo.com/v1/marine?latitude=${BLAT}&longitude=${BLON}&hourly=${Object.values(W)}&models=${Object.keys(WAVE)}&timeformat=unixtime&timezone=GMT&past_days=1&forecast_days=7&cell_selection=sea`), WAVE, W) },
+    split(await get(`https://marine-api.open-meteo.com/v1/marine?latitude=${BLAT}&longitude=${BLON}&hourly=${Object.values(W)}&models=${Object.keys(WAVE)}&timeformat=unixtime&timezone=GMT&past_days=1&forecast_days=11&cell_selection=sea`), WAVE, W) },
   winds: { name: 'Wind models', by: 'NOAA, ECMWF, DWD via Open-Meteo', link: 'https://open-meteo.com/en/docs', run: async () =>
-    split(await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=${Object.values(A)}&models=${Object.keys(WIND)}&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=7`), WIND, A) },
+    split(await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&hourly=${Object.values(A)}&models=${Object.keys(WIND)}&wind_speed_unit=kn&timeformat=unixtime&timezone=GMT&forecast_days=11`), WIND, A) },
   nwsWind: { name: 'Local wind forecast', by: 'NWS Wilmington', link: `https://forecast.weather.gov/MapClick.php?lat=${LAT}&lon=${LON}`, run: async () => {
     const p = await get(`https://api.weather.gov/points/${LAT},${LON}`), j = await get(p.properties.forecastHourly), o = {};
     const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
@@ -62,13 +62,13 @@ export const SOURCES = {
     try { const live = await coastwatch(); return live.main?.t > (own?.main?.t || 0) || !own ? live : own; }
     catch (e) { if (own?.main && age < 12 * HOUR) return own; throw e; } } },
   hilo: { name: 'Tides', by: 'NOAA station 8658163, Wrightsville Beach', link: 'https://tidesandcurrents.noaa.gov/stationhome.html?id=8658163', run: async () => {
-    const j = await get(coops(`product=predictions&datum=MLLW&interval=hilo&begin_date=${stamp(Date.now() - 24 * HOUR)}&range=216`));
+    const j = await get(coops(`product=predictions&datum=MLLW&interval=hilo&begin_date=${stamp(Date.now() - 24 * HOUR)}&range=312`));
     if (!j.predictions?.length) throw Error(j.error?.message || 'empty');
     return j.predictions.map(p => ({ t: utc(p.t), ft: +p.v, type: p.type[0] })); } },
   water: { name: 'Water temperature', by: 'NOAA station 8658163, on the pier', link: 'https://tidesandcurrents.noaa.gov/physocean.html?id=8658163', run: async () => { const d = await coopsLatest('water_temperature'); return { t: utc(d.t), f: +d.v }; } },
   pierWind: { name: 'Measured wind', by: 'NOAA station 8658163, on the pier', link: 'https://tidesandcurrents.noaa.gov/met.html?id=8658163', run: async () => { const d = await coopsLatest('wind'); if (d.s === '') throw Error('no reading'); return { t: utc(d.t), s: +d.s, d: +d.d, g: +d.g }; } },
   sun: { name: 'Sunrise and sunset', by: 'Open-Meteo', link: 'https://open-meteo.com', run: async () => {
-    const j = await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=sunrise,sunset&timeformat=unixtime&timezone=America%2FNew_York&forecast_days=7`);
+    const j = await get(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&daily=sunrise,sunset&timeformat=unixtime&timezone=America%2FNew_York&forecast_days=11`);
     return Object.fromEntries(j.daily.sunrise.map((r, i) => [i, [r * 1000, j.daily.sunset[i] * 1000]])); } },
   srf: { name: 'Surf zone forecast', by: 'NWS Wilmington forecasters', link: 'https://forecast.weather.gov/product.php?site=ILM&issuedby=ILM&product=SRF', run: async () => {
     const l = await get('https://api.weather.gov/products/types/SRF/locations/ILM'), id = l['@graph']?.[0]?.id; if (!id) return { none: true };
