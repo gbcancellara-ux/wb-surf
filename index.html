@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Wrightsville Beach surf</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07404a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WB Surf"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#062a31);--ink:light-dark(#0b2e35,#eaf6f5);--mute:light-dark(#4b676c,#a3c1c3);--line:light-dark(#d5e2e2,#17505a);--sea:light-dark(#0f7f8c,#4fc0c6);--track:light-dark(#e8f0ef,#0c3a43);--sand:light-dark(#f4e3bf,#0b3841);--hot:light-dark(#c23a1c,#ff9a7d)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+#hero{position:relative;background:linear-gradient(#0a5560,#07404a);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top);min-height:min(76svh,560px);display:flex;flex-direction:column}
+.in,main>section{padding-inline:max(18px,calc(50vw - 360px),env(safe-area-inset-left))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:12px}
+h1{font-size:18px;margin:0;line-height:1.2}#when{font-size:14px;color:#c3e2e2}
+button{font:inherit;color:inherit;min-height:44px;cursor:pointer}
+#go{border:1px solid #ffffff80;background:none;border-radius:22px;padding:0 18px}#go:disabled{opacity:.5}
+:focus-visible{outline:3px solid #ffb199;outline-offset:2px}
+.big{position:relative;z-index:1;padding-top:26px}
+#size{font-size:clamp(72px,23vw,128px);font-weight:700;line-height:.95;letter-spacing:-.04em}
+.r{font-size:24px;font-weight:600;margin:8px 0 6px}.r span+span{font-weight:400;color:#c3e2e2;font-size:17px;margin-left:8px}#best{margin:0;max-width:34ch;font-size:17px}
+#wave{position:absolute;inset:auto 0 0;width:100%;height:calc(100px + 130px*var(--w,.4));display:block}
+.sp{flex:1 0 calc(80px + 130px*var(--w,.4))}
+#alerts p,#stale{margin:0;padding:12px max(18px,calc(50vw - 360px));background:#c23a1c;color:#fff}#alerts p+p{border-top:1px solid #ffffff55}
+main>section{padding-block:30px}h2{font-size:26px;line-height:1.1;margin:0 0 8px}section>p{margin:0 0 14px;color:var(--mute)}
+.sand{background:var(--sand)}dl{margin:0}
+#now{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}@media(min-width:640px){#now{grid-template-columns:repeat(4,1fr)}}
+dt{color:var(--mute);font-size:15px}#now dd{margin:0;font-size:30px;font-weight:700;line-height:1.15}small{font-size:14px;color:var(--mute);display:block;line-height:1.35}
+.two{display:grid;gap:18px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}h3{font-size:22px;line-height:1.2;margin:0}.two p{margin:4px 0 0;color:var(--mute)}.yes::before,.no::before{display:inline-block;width:26px;color:var(--sea);content:"✓"}.no::before{content:"✕";color:var(--hot)}
+.ar{width:22px;height:22px;fill:var(--sea);vertical-align:-1px}
+#days{display:flex;gap:8px;overflow-x:auto;margin:0 -18px 14px;padding:4px 18px}
+#days button{flex:none;width:98px;text-align:left;border:1px solid var(--line);border-radius:12px;background:none;padding:8px 10px}#days span{display:block;font-size:19px;font-weight:700}
+#days [aria-pressed=true]{background:#07404a;border-color:var(--sea);color:#fff}#days [aria-pressed=true] small{color:#c3e2e2}
+ul,ol{list-style:none;margin:0;padding:0}
+#rows li{display:grid;grid-template-columns:52px 1fr 58px 34px;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}#rows p{grid-column:2/-1;margin:0;font-size:14px;color:var(--mute)}
+#rows b,.s{text-align:right;white-space:nowrap}.head{display:grid;grid-template-columns:52px 1fr 58px 34px;gap:10px;font-size:14px;color:var(--mute)}.head span:nth-child(n+3){text-align:right}
+.bar{position:relative;height:14px;background:var(--track);border-radius:4px}.bar i{position:absolute;inset:0 auto 0 0;background:var(--sea);border-radius:0 4px 4px 0}
+.bar u{position:absolute;top:6px;height:2px;background:var(--ink)}
+#tides{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:16px}
+#check li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0}#check .bar,#check small{grid-column:1/-1}#check .real i{background:var(--hot)}
+#srf div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:8px 0;border-top:1px solid light-dark(#d9c391,#17505a)}#srf dd{margin:0;font-weight:600}
+.sand,.sand p,.sand dt{--mute:light-dark(#57512f,#a3c1c3)}
+#src li{padding:10px 0;border-top:1px solid var(--line)}#src span{display:block;font-size:15px}a{color:inherit;font-weight:600;text-underline-offset:3px;display:inline-block;padding:4px 0}.bad{color:var(--hot)}
+details p{color:var(--mute);max-width:66ch}summary{font-weight:600;min-height:44px;padding:10px 0;cursor:pointer}
+footer{height:env(safe-area-inset-bottom)}
+</style></head><body>
+<header id="hero"><div class="in top"><div><h1>Wrightsville Beach</h1><div id="when" role="status"></div></div><button id="go" type="button">Refresh</button></div>
+<div class="in big"><div id="size">–</div><p class="r"><span id="rate"></span><span id="score"></span></p><p id="best"></p></div><div class="sp"></div>
+<svg id="wave" viewBox="0 0 800 230" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0c6"/><stop offset="1" stop-color="#0f7f8c"/></linearGradient></defs>
+<path fill="#0d6a76" d="M0 120C120 90 220 140 340 112S600 80 800 118V230H0z"/><path fill="url(#g)" d="M0 190C150 185 240 150 330 85C400 35 500 5 585 28C650 46 680 92 662 128C640 96 596 88 566 112C530 142 560 186 640 190C700 193 760 186 800 180V230H0z"/>
+<path fill="#eaf6f5" d="M330 85C400 35 500 5 585 28C650 46 680 92 662 128C652 84 610 52 556 46C480 38 400 58 330 85z"/><path fill="#0b6974" opacity=".55" d="M330 230C400 150 470 110 566 112C530 142 560 186 640 190L700 230z"/><path fill="#f0d9a6" d="M0 218C200 204 420 226 800 208V230H0z"/></svg></header>
+<div id="stale" hidden></div><div id="alerts"></div>
+<main><section><h2>Right now</h2><dl id="now"></dl><div class="two"><div><h3 id="windcall"></h3><p id="windwhy"></p></div><div><h3 id="suit"></h3><p id="suitwhy"></p></div></div></section>
+<section><h2>The week ahead</h2><p>Estimated breaking height. The thin line shows how far the models disagree.</p><div id="days" role="group" aria-label="Choose a day"></div><div class="head"><span>Time</span><span></span><span>Surf</span><span>Score</span></div><ol id="rows"></ol><ul id="tides"></ul></section>
+<section class="sand"><h2 id="rip"></h2><p id="srfw"></p><dl id="srf"></dl></section>
+<section><h2 id="verdict"></h2><p id="verdict2"></p><ul id="check"></ul></section>
+<section><h2>Where every number comes from</h2><p>Tap a source to check it yourself.</p><ul id="src"></ul>
+<details><summary>How the surf height and score are worked out</summary><p>Each wave model gives swell and wind waves near buoy 41110, a few miles off the beach. Waves from the east-southeast count fully and waves from other angles count less. A standard formula (Komar and Gaughan) turns height and period into breaking height, then the app takes 80% of that as a typical wave, since models report the bigger ones. Expect set waves to run larger. It shows the middle of the models and corrects it with the buoy when the reading is under four hours old.</p><p>The score starts from size and period, adds points for light or offshore (northwest) wind, takes points away for onshore wind, and adjusts slightly for tide. The weights are my judgment, not an official rating. Sandbars change and no model sees them, so use this to decide when to go look.</p></details></section></main><footer></footer>
+<script type="module" src="app.js"></script></body></html>
