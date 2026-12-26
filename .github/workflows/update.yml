@@ -23,6 +23,9 @@ jobs:
           git add buoy.json
           git diff --cached --quiet || { git commit -m "Buoy reading"; git push || echo "push skipped"; }
       - run: mkdir _site && cp index.html *.webmanifest *.png app.js core.js sources.js sw.js buoy.json _site/
+      - run: |
+          V=$(cat index.html app.js core.js sources.js sw.js | sha256sum | cut -c1-12)
+          sed -i "s/wbsurf-v1/wbsurf-$V/" _site/sw.js && grep -q "wbsurf-$V" _site/sw.js
       - uses: actions/upload-pages-artifact@v3
       - id: d
         uses: actions/deploy-pages@v4

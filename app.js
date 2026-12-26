@@ -63,4 +63,12 @@ $('days').onclick = e => { const b = e.target.closest('button'); if (b) { const 
 document.addEventListener('visibilitychange', () => { if (!document.hidden) due(HOUR / 2); });
 setInterval(() => due(EVERY), 6e4);
 render(); due(HOUR / 2);
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  const had = !!navigator.serviceWorker.controller; let reloading = false; // a first install is not an update
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !reloading) { reloading = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(r => {
+    const check = () => r.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    setInterval(check, HOUR);
+  }).catch(() => {});
+}
