@@ -131,6 +131,7 @@ export function windAdvice(speed, dir) {
 }
 export function wetsuit(f) { // water temperature in °F
   if (!ok(f)) return null;
+  f = Math.round(f); // match the number on screen
   return f >= 76 ? ['Swimsuit or boardshorts', 'Add a rash guard for sun.'] : f >= 70 ? ['Spring suit', 'A 2 mm shorty or wetsuit top is enough.']
     : f >= 63 ? ['3/2 mm full suit', 'Booties are optional.'] : f >= 57 ? ['4/3 mm full suit', 'Add 3 mm booties.']
     : f >= 51 ? ['4/3 mm hooded suit', 'Add 5 mm booties and 3 mm gloves.'] : ['5/4 mm hooded suit', 'Add 5 to 7 mm booties and 5 mm gloves.'];
