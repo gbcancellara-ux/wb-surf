@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Wrightsville Beach surf</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Wrightsville South End surf</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07404a">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="WB Surf"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
@@ -23,7 +23,7 @@ main>section{padding-block:30px}h2{font-size:26px;line-height:1.1;margin:0 0 8px
 .sand{background:var(--sand)}dl{margin:0}
 #now{display:grid;grid-template-columns:1fr 1fr;gap:20px 18px}@media(min-width:640px){#now{grid-template-columns:repeat(4,1fr)}}
 dt{color:var(--mute);font-size:15px}#now dd{margin:0;font-size:30px;font-weight:700;line-height:1.15}small{font-size:14px;color:var(--mute);display:block;line-height:1.35}
-.two{display:grid;gap:18px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}@media(min-width:640px){.two{grid-template-columns:1fr 1fr}}h3{font-size:22px;line-height:1.2;margin:0}.two p{margin:4px 0 0;color:var(--mute)}.yes::before,.no::before{display:inline-block;width:26px;color:var(--sea);content:"✓"}.no::before{content:"✕";color:var(--hot)}
+.two{display:grid;gap:18px;margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}@media(min-width:640px){.two{grid-template-columns:repeat(3,1fr)}}h3{font-size:22px;line-height:1.2;margin:0}.two p{margin:4px 0 0;color:var(--mute)}.yes::before,.no::before{display:inline-block;width:26px;color:var(--sea);content:"✓"}.no::before{content:"✕";color:var(--hot)}
 .ar{width:22px;height:22px;fill:var(--sea);vertical-align:-1px}
 ul,ol{list-style:none;margin:0;padding:0}
 #days>li{border-top:1px solid var(--line)}#days button{width:100%;text-align:left;border:0;background:none;padding:12px 0;display:grid;grid-template-columns:72px 74px 1fr 34px;gap:2px 10px;align-items:baseline}
@@ -37,13 +37,13 @@ ul,ol{list-style:none;margin:0;padding:0}
 .sand,.sand p,.sand dt{--mute:light-dark(#57512f,#a3c1c3)}
 footer{height:env(safe-area-inset-bottom)}
 </style></head><body>
-<header id="hero"><div class="in top"><div><h1>Wrightsville Beach</h1><div id="when" role="status"></div></div><button id="go" type="button">Refresh</button></div>
+<header id="hero"><div class="in top"><div><h1>South End<br>Wrightsville Beach</h1><div id="when" role="status"></div></div><button id="go" type="button">Refresh</button></div>
 <div class="in big"><div id="size">–</div><p class="r"><span id="rate"></span><span id="score"></span></p><p id="sets"></p><p id="best"></p></div><div class="sp"></div>
 <svg id="wave" viewBox="0 0 800 230" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc0c6"/><stop offset="1" stop-color="#0f7f8c"/></linearGradient></defs>
 <path fill="#0d6a76" d="M0 120C120 90 220 140 340 112S600 80 800 118V230H0z"/><path fill="url(#g)" d="M0 190C150 185 240 150 330 85C400 35 500 5 585 28C650 46 680 92 662 128C640 96 596 88 566 112C530 142 560 186 640 190C700 193 760 186 800 180V230H0z"/>
 <path fill="#eaf6f5" d="M330 85C400 35 500 5 585 28C650 46 680 92 662 128C652 84 610 52 556 46C480 38 400 58 330 85z"/><path fill="#0b6974" opacity=".55" d="M330 230C400 150 470 110 566 112C530 142 560 186 640 190L700 230z"/><path fill="#f0d9a6" d="M0 218C200 204 420 226 800 208V230H0z"/></svg></header>
 <div id="stale" hidden></div><div id="alerts"></div>
-<main><section><h2>Right now</h2><dl id="now"></dl><div class="two"><div><h3 id="windcall"></h3><p id="windwhy"></p></div><div><h3 id="suit"></h3><p id="suitwhy"></p></div></div></section>
+<main><section><h2>Right now</h2><dl id="now"></dl><div class="two"><div><h3 id="windcall"></h3><p id="windwhy"></p></div><div><h3 id="suit"></h3><p id="suitwhy"></p></div><div id="jetty" hidden><h3 id="jet"></h3><p id="jetwhy"></p></div></div></section>
 <section><h2>The next 10 days</h2><p>Each day at its best. Tap a day to see the hours and tides.</p><ol id="days"></ol></section>
 <section class="sand" id="ripbox" hidden><h2 id="rip"></h2><p id="srfw"></p><dl id="srf"></dl></section>
 </main><footer></footer>

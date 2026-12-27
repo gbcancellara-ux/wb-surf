@@ -1,6 +1,6 @@
 // Every number comes from here. Each source can fail alone; the app says so when it does.
 import { HOUR } from './core.js';
-const LAT = 34.2085, LON = -77.7964, BLAT = 34.142, BLON = -77.715; // beach; nearshore buoy 41110
+const LAT = 34.1905, LON = -77.8065, BLAT = 34.142, BLON = -77.715; // South End, by Masonboro Inlet; nearshore buoy 41110
 export const WAVE = { ncep_gfswave016: 'NOAA GFS-Wave', ecmwf_wam: 'ECMWF WAM', meteofrance_wave: 'Météo-France', dwd_gwam: 'DWD GWAM' };
 export const WIND = { gfs_seamless: 'NOAA GFS/HRRR', ecmwf_ifs025: 'ECMWF', icon_seamless: 'DWD ICON' };
 async function get(url, tries = 2) {

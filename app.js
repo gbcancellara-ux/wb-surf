@@ -1,10 +1,11 @@
-import { build, parseSRF, tideAt, compass, windType, rating, sizeText, bestWindow, windAdvice, wetsuit, setSize, isLight, ok, M2FT, HOUR } from './core.js';
+import { build, parseSRF, tideAt, compass, windType, rating, sizeText, bestWindow, windAdvice, wetsuit, setSize, isLight, inletNote, ok, M2FT, HOUR } from './core.js';
 import { fetchAll } from './sources.js';
-const $ = i => document.getElementById(i), KEY = 'wbsurf1', EVERY = 3 * HOUR;
+const $ = i => document.getElementById(i), KEY = 'wbsurf-south', EVERY = 3 * HOUR;
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const TZ = 'America/New_York', f = o => { const d = new Intl.DateTimeFormat('en-US', { timeZone: TZ, ...o }); return t => d.format(t); };
 const hm = f({ hour: 'numeric', minute: '2-digit' }), hr = f({ hour: 'numeric' }), day = f({ weekday: 'short' }), dkey = f({ year: 'numeric', month: '2-digit', day: '2-digit' }), h24 = f({ hour: 'numeric', hourCycle: 'h23' }), dnum = f({ day: 'numeric' });
 const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
+try { localStorage.removeItem('wbsurf1'); } catch {}
 let raw = {}, picked = null, busy = false;
 try { raw = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 const D = k => raw[k]?.data, last = () => Math.max(0, ...Object.values(raw).map(x => x.at || 0));
@@ -18,7 +19,7 @@ function render() {
   $('stale').hidden = !waveOld; if (waveOld) $('stale').textContent = `This forecast is from ${ago(oldest)}. Connect and refresh before you trust it.`;
   $('when').textContent = busy ? 'Updating…' : at ? `Updated ${ago(at)}` : 'Not loaded yet';
   const al = D('alerts') || [];
-  $('alerts').innerHTML = al.map(a => `<p><b>${esc(a.event)}</b> ${esc(a.headline)}</p>`).join('');
+  $('alerts').innerHTML = al.map(a => `<p><b>${esc(a.event)}</b>${a.ends ? ` until ${day(Date.parse(a.ends))} ${hm(Date.parse(a.ends))}` : ''}</p>`).join('');
   if (n) {
     $('size').textContent = sizeText(n.ft); $('rate').textContent = rating(n.score, n.ft); $('score').textContent = `${n.score.toFixed(1)} of 10`; $('sets').textContent = n.ft >= 1 ? `Bigger sets around ${setSize(n.ft)} ft.` : '';
     $('hero').style.setProperty('--w', Math.min(1, .25 + n.ft / 8));
@@ -28,6 +29,7 @@ function render() {
   const cell = (l, v, s) => `<div><dt>${l}</dt><dd>${v}</dd><small>${s}</small></div>`;
   $('windcall').textContent = adv.call; $('windcall').className = adv.good === true ? 'yes' : adv.good === false ? 'no' : ''; $('windwhy').textContent = adv.why;
   $('suit').textContent = suit ? suit[0] : 'No water temperature'; $('suitwhy').textContent = suit ? `${suit[1]} Go one step warmer if you run cold or it is windy.` : 'Without a reading I cannot suggest a wetsuit.';
+  const jet = inletNote(td); $('jetty').hidden = !jet; if (jet) { $('jet').textContent = jet[0]; $('jetwhy').textContent = jet[1]; }
   $('now').innerHTML = [
     cell('Wind', w && ok(w.s) ? `${Math.round(w.s)} kt ${arrow(w.d)}` : '–', w && ok(w.s) ? `${compass(w.d)}, ${windType(w.s, w.d)}, ${fresh ? 'at ' + hm(pw.t) : 'forecast'}` : 'no data'),
     cell('Swell', n ? `${Math.round(n.period)} s ${arrow(n.dir)}` : '–', n ? `from ${compass(n.dir)}, ${(n.h * M2FT).toFixed(1)} ft out at sea` : 'no data'),

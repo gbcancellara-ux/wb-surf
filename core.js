@@ -47,7 +47,7 @@ export function score({ ft, period, wind, windDir, tide }) { // tide: 0 low .. 1
   if (w === 'offshore') s += ramp(wind, [[4, .8], [12, .8], [20, .3], [28, -1.5]]);
   if (w === 'cross-shore') s += ramp(wind, [[4, .3], [8, -.2], [15, -1.2], [25, -3]]);
   if (w === 'onshore') s += ramp(wind, [[4, 0], [7, -1], [12, -2.3], [18, -3.5], [25, -4.5]]);
-  if (ok(tide)) s += tide > .85 ? -.3 : tide > .15 ? .2 : 0;
+  if (ok(tide)) s += tide > .85 ? -.3 : tide <= .6 ? .2 : 0; // South End is better from low to mid tide
   return Math.round(Math.min(10, Math.max(0, s)) * 10) / 10;
 }
 export const rating = (s, ft) => !ok(s) ? 'No data' : ft < 1 ? 'Flat' : s < 2 ? 'Bad' : s < 3.5 ? 'Below average' : s < 5.5 ? 'OK' : s < 7.5 ? 'Good' : 'Very good';
@@ -130,6 +130,14 @@ export function windAdvice(speed, dir) {
     : { call: 'Bad wind', good: false, why: `${from} blows along the beach. Expect bumpy waves and a drift down the beach.` };
   return speed <= 6 ? { call: 'Slightly bad wind', good: false, why: `${from} blows from sea to land, but it is light. Expect a little texture.` }
     : { call: 'Bad wind', good: false, why: `${from} blows from sea to land. It makes waves choppy and breaks them early.` };
+}
+// Masonboro Inlet drains and fills beside the South End, so the tide drives the current there.
+export function inletNote(tide) {
+  if (!tide) return null;
+  const mid = tide.frac > .2 && tide.frac < .8;
+  return !mid ? ['Current should be weaker now', 'The tide is near its turn. Still keep clear of the rocks and stay out of the inlet.']
+    : tide.rising ? ['Tide is filling the inlet', 'The current can pull you toward the jetty. Keep clear of the rocks and stay out of the inlet.']
+    : ['Tide is draining the inlet', 'The current can run out to sea by the jetty. Keep clear of the rocks and stay out of the inlet.'];
 }
 export function wetsuit(f) { // water temperature in °F
   if (!ok(f)) return null;
